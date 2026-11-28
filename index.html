@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 1 English–Amharic Word Adventure</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js for cheerful game sound effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts: Fredoka (playful English), Nunito (clean), Noto Sans Ethiopic (crisp Amharic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Ethiopic:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-cream: #FFFDF5;
+      --eth-green: #16A34A;
+      --eth-gold: #F59E0B;
+      --eth-red: #EF4444;
+      --sky-blue: #0EA5E9;
+      --berry-purple: #8B5CF6;
+    }
+
+    body {
+      font-family: 'Nunito', 'Noto Sans Ethiopic', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(253, 224, 71, 0.22) 0%, transparent 28%),
+        radial-gradient(circle at 88% 15%, rgba(56, 189, 248, 0.18) 0%, transparent 26%),
+        radial-gradient(circle at 80% 85%, rgba(74, 222, 128, 0.18) 0%, transparent 30%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Noto Sans Ethiopic', sans-serif;
+    }
+
+    .font-amharic {
+      font-family: 'Noto Sans Ethiopic', sans-serif;
+    }
+
+    /* Tactile 3D playful buttons */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    /* 3D Flashcard Flip */
+    .flip-perspective {
+      perspective: 1100px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.82); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s ease-out forwards;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    .animate-wiggle {
+      animation: wiggle 0.35s ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.55); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 16px rgba(14, 165, 233, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+    }
+    .speaking-pulse {
+      animation: pulseRing 0.9s ease-out infinite;
+    }
+
+    @keyframes floatConfetti {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatConfetti 2.2s linear forwards;
+    }
+
+    /* Hide scrollbar for horizontal pill strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-amber-200">
+
+  <!-- Confetti Layer -->
+  <div id="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Score Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-amber-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-amber-400 to-rose-500 flex items-center justify-center shadow-md text-xl select-none">
+          🌟
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-xl font-bold text-slate-800 leading-tight">
+            Word Adventure <span class="font-amharic text-emerald-700 text-base sm:text-lg">• ቃላት</span>
+          </h1>
+          <p class="text-xs text-slate-500 font-semibold hidden sm:block">
+            Grade 1 English &amp; Amharic • Units 1–3
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls: Speed, SFX, Stars, Streak -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- British Female Voice Preview Pill -->
+        <button id="btn-voice" onclick="testBritishVoice()" title="British Female Voice — tap to hear a greeting"
+          class="btn-3d flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-b-2 border-amber-300 text-xs sm:text-sm font-bold">
+          <span>🇬🇧</span>
+          <span id="voice-label" class="hidden md:inline max-w-[110px] truncate">UK Female</span>
+        </button>
+
+        <!-- Speech Speed Toggle -->
+        <button id="btn-speed" onclick="toggleSpeechSpeed()" title="Change pronunciation speed"
+          class="btn-3d flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 border-b-2 border-sky-300 text-xs sm:text-sm font-bold">
+          <span id="speed-icon">🗣️</span>
+          <span id="speed-label">Normal</span>
+        </button>
+
+        <!-- Sound Effects Toggle -->
+        <button id="btn-sfx" onclick="toggleSfx()" title="Toggle game sound effects"
+          class="btn-3d px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border-b-2 border-slate-300 text-sm font-bold">
+          <span id="sfx-icon">🔔</span>
+        </button>
+
+        <!-- Streak Badge -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-orange-100 text-orange-700 border border-orange-200 text-xs sm:text-sm font-extrabold" title="Correct answers in a row">
+          <span>🔥</span>
+          <span id="streak-count">0</span>
+        </div>
+
+        <!-- Stars Badge -->
+        <div class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-extrabold" title="Total stars earned">
+          <span>⭐</span>
+          <span id="star-count">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-4 pb-12">
+
+    <!-- Unit Filter Pills -->
+    <section aria-label="Choose a Unit" class="mb-4">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="setUnit('all')" id="unit-btn-all"
+          class="unit-btn btn-3d shrink-0 px-3.5 py-2 rounded-2xl text-sm font-bold border-b-4 transition-all">
+          🌈 All Units (1–3)
+        </button>
+        <button onclick="setUnit(1)" id="unit-btn-1"
+          class="unit-btn btn-3d shrink-0 px-3.5 py-2 rounded-2xl text-sm font-bold border-b-4 transition-all">
+          👨‍👩‍👧‍👦 Unit 1: My Family
+        </button>
+        <button onclick="setUnit(2)" id="unit-btn-2"
+          class="unit-btn btn-3d shrink-0 px-3.5 py-2 rounded-2xl text-sm font-bold border-b-4 transition-all">
+          🕒 Unit 2: Times &amp; Numbers
+        </button>
+        <button onclick="setUnit(3)" id="unit-btn-3"
+          class="unit-btn btn-3d shrink-0 px-3.5 py-2 rounded-2xl text-sm font-bold border-b-4 transition-all">
+          🎨 Unit 3: Colours
+        </button>
+      </div>
+    </section>
+
+    <!-- 4 Game Mode Tabs -->
+    <nav aria-label="Game Modes" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+      <button onclick="setMode('explore')" id="mode-btn-explore"
+        class="mode-btn btn-3d flex flex-col items-center justify-center p-3 rounded-2xl border-b-4 text-center">
+        <span class="text-2xl mb-0.5">🃏</span>
+        <span class="font-display font-bold text-sm sm:text-base leading-tight">Learn &amp; Speak</span>
+        <span class="font-amharic text-xs opacity-85">ተማር እና ተናገር</span>
+      </button>
+
+      <button onclick="setMode('listen')" id="mode-btn-listen"
+        class="mode-btn btn-3d flex flex-col items-center justify-center p-3 rounded-2xl border-b-4 text-center">
+        <span class="text-2xl mb-0.5">🎧</span>
+        <span class="font-display font-bold text-sm sm:text-base leading-tight">Listen &amp; Pick</span>
+        <span class="font-amharic text-xs opacity-85">አድምጥ እና ምረጥ</span>
+      </button>
+
+      <button onclick="setMode('match')" id="mode-btn-match"
+        class="mode-btn btn-3d flex flex-col items-center justify-center p-3 rounded-2xl border-b-4 text-center">
+        <span class="text-2xl mb-0.5">🧩</span>
+        <span class="font-display font-bold text-sm sm:text-base leading-tight">Match Pairs</span>
+        <span class="font-amharic text-xs opacity-85">ቃላትን አዛምድ</span>
+      </button>
+
+      <button onclick="setMode('spell')" id="mode-btn-spell"
+        class="mode-btn btn-3d flex flex-col items-center justify-center p-3 rounded-2xl border-b-4 text-center">
+        <span class="text-2xl mb-0.5">🔤</span>
+        <span class="font-display font-bold text-sm sm:text-base leading-tight">Word Builder</span>
+        <span class="font-amharic text-xs opacity-85">ቃሉን ገንባ</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         GAME 1: LEARN & SPEAK (INTERACTIVE FLASHCARDS)
+    ========================================================== -->
+    <section id="view-explore" class="game-view">
+      <!-- Category sub-filter + counter -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div id="explore-categories" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"></div>
+        <div class="text-xs sm:text-sm font-bold text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+          Word <span id="explore-index" class="text-emerald-600">1</span> of <span id="explore-total">1</span>
+        </div>
+      </div>
+
+      <!-- Flashcard Stage -->
+      <div class="max-w-lg mx-auto">
+        <div class="flip-perspective h-80 sm:h-96 mb-5 cursor-pointer" onclick="flipCard()">
+          <div id="flashcard-inner" class="flip-inner">
+            <!-- FRONT: English + Visual -->
+            <div class="flip-face bg-white rounded-3xl border-4 border-sky-200 shadow-xl p-6 flex flex-col items-center justify-between text-center">
+              <div class="w-full flex items-center justify-between">
+                <span id="fc-unit-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-700">Unit 1</span>
+                <span class="text-xs font-bold text-slate-400">Tap card to see Amharic ↻</span>
+              </div>
+
+              <div class="flex flex-col items-center my-auto">
+                <div id="fc-visual" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center text-6xl sm:text-7xl mb-3 shadow-inner select-none">
+                  🍎
+                </div>
+                <h2 id="fc-english" class="font-display text-4xl sm:text-5xl font-bold text-slate-800 tracking-wide">
+                  apple
+                </h2>
+                <p id="fc-en-phonetic" class="mt-1.5 px-3 py-0.5 rounded-full bg-slate-100 text-slate-600 text-sm sm:text-base font-bold">
+                  / AP-ul /
+                </p>
+              </div>
+
+              <div class="text-xs font-bold text-emerald-600 font-amharic">
+                የአማርኛ ትርጉም ለማየት ካርዱን ይንኩ
+              </div>
+            </div>
+
+            <!-- BACK: Amharic Meaning -->
+            <div class="flip-face flip-back bg-gradient-to-br from-emerald-50 to-amber-50 rounded-3xl border-4 border-emerald-300 shadow-xl p-6 flex flex-col items-center justify-between text-center">
+              <div class="w-full flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-200 text-emerald-900 font-amharic">አማርኛ ትርጉም</span>
+                <span class="text-xs font-bold text-emerald-700/70">Tap to flip back ↻</span>
+              </div>
+
+              <div class="flex flex-col items-center my-auto">
+                <div id="fc-visual-back" class="text-5xl sm:text-6xl mb-3 select-none">🍎</div>
+                <h2 id="fc-amharic" class="font-amharic text-4xl sm:text-5xl font-extrabold text-emerald-900 leading-snug">
+                  ፖም
+                </h2>
+                <p id="fc-am-phonetic" class="mt-2 px-3.5 py-1 rounded-full bg-white/80 text-emerald-800 text-sm sm:text-base font-bold border border-emerald-200">
+                  Pom
+                </p>
+                <p id="fc-english-small" class="mt-3 text-slate-500 font-display text-lg font-bold">
+                  English: apple
+                </p>
+              </div>
+
+              <div class="text-xs font-bold text-slate-500">
+                Tap "Listen" below to practice saying it!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pronunciation & Navigation Buttons -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <button id="fc-speak-btn" onclick="speakCurrentFlashcard(false)"
+            class="btn-3d flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-lg border-b-4 border-sky-700 shadow-md">
+            <span class="text-2xl">🔊</span>
+            <span>Listen</span>
+          </button>
+          <button onclick="speakCurrentFlashcard(true)"
+            class="btn-3d flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-display font-bold text-lg border-b-4 border-amber-600 shadow-md">
+            <span class="text-2xl">🐢</span>
+            <span>Slow Voice</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <button onclick="prevFlashcard()"
+            class="btn-3d flex-1 py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 font-bold border-2 border-slate-200 border-b-4 shadow-sm">
+            ⬅️ Previous
+          </button>
+          <button onclick="shuffleFlashcards()" title="Shuffle words"
+            class="btn-3d py-3 px-4 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold border-2 border-purple-200 border-b-4 shadow-sm">
+            🔀 Mix
+          </button>
+          <button onclick="nextFlashcard()"
+            class="btn-3d flex-1 py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold border-b-4 border-emerald-700 shadow-sm">
+            Next ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         GAME 2: LISTEN & PICK (PRONUNCIATION QUIZ)
+    ========================================================== -->
+    <section id="view-listen" class="game-view hidden">
+      <div class="max-w-2xl mx-auto bg-white rounded-3xl border-4 border-amber-200 shadow-xl p-5 sm:p-7">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Listen &amp; Pick!</h2>
+            <p class="font-amharic text-sm text-slate-500 font-semibold">የእንግሊዝኛውን ድምፅ አድምጠህ ትክክለኛውን የአማርኛ ትርጉም ምረጥ</p>
+          </div>
+          <span id="listen-round-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+            Q 1
+          </span>
+        </div>
+
+        <!-- Big Speaker Prompt Box -->
+        <div class="bg-gradient-to-br from-sky-50 to-indigo-50 rounded-3xl border-2 border-sky-200 p-5 sm:p-6 text-center mb-5">
+          <div class="flex items-center justify-center gap-3 mb-3">
+            <button id="listen-play-btn" onclick="playListenPrompt(false)"
+              class="btn-3d w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-4xl sm:text-5xl flex items-center justify-center border-b-4 border-sky-700 shadow-lg">
+              🔊
+            </button>
+            <button onclick="playListenPrompt(true)"
+              class="btn-3d px-4 py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-sm border-b-4 border-amber-600 shadow">
+              🐢 Slow
+            </button>
+          </div>
+          <p id="listen-word-reveal" class="font-display text-2xl sm:text-3xl font-bold text-sky-900 min-h-[2.25rem]">
+            Tap 🔊 to hear the word!
+          </p>
+          <p id="listen-phonetic-reveal" class="text-sm font-bold text-sky-600 min-h-[1.25rem]"></p>
+        </div>
+
+        <!-- 4 Amharic Choice Cards -->
+        <div id="listen-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+        <!-- Feedback & Next Button -->
+        <div id="listen-feedback" class="hidden rounded-2xl p-3.5 text-center font-bold mb-3"></div>
+        <button id="listen-next-btn" onclick="nextListenQuestion()"
+          class="hidden btn-3d w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display text-lg font-bold border-b-4 border-emerald-700 shadow-md">
+          Next Word ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         GAME 3: MATCH PAIRS (ENGLISH <-> AMHARIC)
+    ========================================================== -->
+    <section id="view-match" class="game-view hidden">
+      <div class="max-w-3xl mx-auto bg-white rounded-3xl border-4 border-emerald-200 shadow-xl p-4 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Match English &amp; Amharic!</h2>
+            <p class="font-amharic text-sm text-slate-500 font-semibold">የእንግሊዝኛውን ቃል ነክተህ ከአማርኛው ትርጉም ጋር አዛምድ</p>
+          </div>
+          <button onclick="startMatchRound()"
+            class="btn-3d px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-sm border-b-2 border-emerald-300">
+            🔄 New Set
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-5">
+          <div id="match-progress" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- Two Columns -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-5">
+          <div>
+            <h3 class="text-center font-display font-bold text-sky-700 text-sm sm:text-base mb-2.5 bg-sky-50 py-1.5 rounded-xl border border-sky-100">
+              🇬🇧 English (Tap to Hear)
+            </h3>
+            <div id="match-left" class="space-y-2.5"></div>
+          </div>
+          <div>
+            <h3 class="text-center font-amharic font-bold text-emerald-700 text-sm sm:text-base mb-2.5 bg-emerald-50 py-1.5 rounded-xl border border-emerald-100">
+              🇪🇹 አማርኛ (Meaning)
+            </h3>
+            <div id="match-right" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Round Complete Banner -->
+        <div id="match-win-banner" class="hidden mt-5 bg-gradient-to-r from-emerald-50 to-amber-50 border-2 border-emerald-300 rounded-2xl p-4 text-center animate-pop">
+          <p class="font-display text-2xl font-bold text-emerald-700 mb-1">🎉 Awesome Job! <span class="font-amharic">ጎበዝ!</span></p>
+          <p class="text-sm text-slate-600 font-semibold mb-3">You matched all 5 words and earned +5 bonus stars!</p>
+          <button onclick="startMatchRound()"
+            class="btn-3d px-6 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base border-b-4 border-emerald-700 shadow">
+            Play Another Round ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         GAME 4: WORD BUILDER (SPELLING + PRONUNCIATION)
+    ========================================================== -->
+    <section id="view-spell" class="game-view hidden">
+      <div class="max-w-2xl mx-auto bg-white rounded-3xl border-4 border-purple-200 shadow-xl p-5 sm:p-7 text-center">
+        <div class="flex items-center justify-between mb-4 text-left">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Word Builder!</h2>
+            <p class="font-amharic text-sm text-slate-500 font-semibold">ፊደላቱን በትክክለኛ ቅደም ተከተል በመንካት የእንግሊዝኛውን ቃል ገንባ</p>
+          </div>
+          <button onclick="giveSpellHint()"
+            class="btn-3d shrink-0 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-sm border-b-2 border-amber-300">
+            💡 Hint
+          </button>
+        </div>
+
+        <!-- Clue Card (Amharic + Visual + Audio) -->
+        <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl border-2 border-purple-200 p-5 mb-5 flex flex-col items-center">
+          <div id="spell-visual" class="w-20 h-20 rounded-2xl bg-white border-2 border-purple-200 flex items-center justify-center text-5xl mb-2 shadow-sm select-none">
+            🐱
+          </div>
+          <div id="spell-amharic" class="font-amharic text-3xl sm:text-4xl font-extrabold text-purple-900">
+            ድመት
+          </div>
+          <div id="spell-am-phonetic" class="text-sm font-bold text-purple-600 mb-3">Dimet</div>
+          <div class="flex items-center gap-2">
+            <button onclick="speakSpellWord(false)"
+              class="btn-3d px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm border-b-4 border-sky-700 shadow">
+              🔊 Hear English
+            </button>
+            <button onclick="speakSpellWord(true)"
+              class="btn-3d px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-sm border-b-4 border-amber-600 shadow">
+              🐢 Slow
+            </button>
+          </div>
+        </div>
+
+        <!-- Answer Letter Slots -->
+        <div id="spell-slots" class="flex flex-wrap items-center justify-center gap-2 mb-5 min-h-[3.5rem]"></div>
+
+        <!-- Scrambled Letter Tiles -->
+        <div id="spell-tiles" class="flex flex-wrap items-center justify-center gap-2.5 mb-5"></div>
+
+        <!-- Controls & Feedback -->
+        <div id="spell-feedback" class="hidden rounded-2xl p-3 font-bold mb-3"></div>
+        <div class="flex items-center justify-center gap-3">
+          <button id="spell-clear-btn" onclick="resetSpellCurrent()"
+            class="btn-3d px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border-b-4 border-slate-300">
+            ↩️ Clear
+          </button>
+          <button id="spell-next-btn" onclick="nextSpellWord()"
+            class="btn-3d px-6 py-3 rounded-2xl bg-purple-500 hover:bg-purple-600 text-white font-display font-bold text-base border-b-4 border-purple-700 shadow">
+            Next Word ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Speech Notice Footer -->
+  <footer class="max-w-5xl mx-auto px-4 pb-8 text-center text-xs text-slate-400 font-semibold">
+    Tip: Tap any 🔊 button to hear clear English pronunciation. Works best with device volume turned up!
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. VOCABULARY DATABASE (Grade 1 English for Ethiopia — Units 1, 2, & 3)
+       Includes English word, kid-friendly pronunciation guide, Amharic meaning,
+       Amharic phonetic reading, visual emoji, and optional colour hex swatch.
+    ========================================================================= */
+    const VOCABULARY = [
+      // ---------------- UNIT 1: MY FAMILY ----------------
+      { en: "family", enPhon: "FAM-ih-lee", am: "ቤተሰብ", amPhon: "Beteseb", emoji: "👨‍👩‍👧‍👦", unit: 1, cat: "Family" },
+      { en: "father", enPhon: "FAH-ther", am: "አባት", amPhon: "Abat", emoji: "👨🏾", unit: 1, cat: "Family" },
+      { en: "mother", enPhon: "MUH-ther", am: "እናት", amPhon: "Enat", emoji: "👩🏾", unit: 1, cat: "Family" },
+      { en: "sister", enPhon: "SIS-ter", am: "እህት", amPhon: "Ehit", emoji: "👧🏾", unit: 1, cat: "Family" },
+      { en: "brother", enPhon: "BRUH-ther", am: "ወንድም", amPhon: "Wendim", emoji: "👦🏾", unit: 1, cat: "Family" },
+      { en: "grandfather", enPhon: "GRAND-fah-ther", am: "አያት (ወንድ)", amPhon: "Ayat (Wend)", emoji: "👴🏾", unit: 1, cat: "Family" },
+      { en: "grandmother", enPhon: "GRAND-muh-ther", am: "አያት (ሴት)", amPhon: "Ayat (Set)", emoji: "👵🏾", unit: 1, cat: "Family" },
+      { en: "aunt", enPhon: "ahnt", am: "አክስት", amPhon: "Akist", emoji: "👩🏾‍🦱", unit: 1, cat: "Family" },
+      { en: "uncle", enPhon: "UNG-kul", am: "አጎት", amPhon: "Agot", emoji: "👨🏾‍🦱", unit: 1, cat: "Family" },
+      { en: "cousin", enPhon: "KUZ-in", am: "የአጎት/የአክስት ልጅ", amPhon: "Ye-agot lij", emoji: "🧒🏾", unit: 1, cat: "Family" },
+      { en: "son", enPhon: "sun", am: "ወንድ ልጅ", amPhon: "Wend lij", emoji: "👦🏾", unit: 1, cat: "Family" },
+      { en: "daughter", enPhon: "DAW-ter", am: "ሴት ልጅ", amPhon: "Set lij", emoji: "👧🏾", unit: 1, cat: "Family" },
+
+      // Unit 1: Classroom Objects
+      { en: "bag", enPhon: "bag", am: "ቦርሳ", amPhon: "Borsa", emoji: "🎒", unit: 1, cat: "Classroom" },
+      { en: "book", enPhon: "buk", am: "መጽሐፍ", amPhon: "Metshaf", emoji: "📖", unit: 1, cat: "Classroom" },
+      { en: "chair", enPhon: "chair", am: "ወንበር", amPhon: "Wenber", emoji: "🪑", unit: 1, cat: "Classroom" },
+      { en: "desk", enPhon: "desk", am: "የመማሪያ ጠረጴዛ", amPhon: "Desk / Terepeza", emoji: "🏫", unit: 1, cat: "Classroom" },
+      { en: "duster", enPhon: "DUS-ter", am: "የሰሌዳ መጥረጊያ", amPhon: "Metregiya", emoji: "🧽", unit: 1, cat: "Classroom" },
+      { en: "eraser", enPhon: "ee-RAY-ser", am: "ላጲስ", amPhon: "Lapis", emoji: "🧼", unit: 1, cat: "Classroom" },
+      { en: "pen", enPhon: "pen", am: "እስክሪብቶ", amPhon: "Eskribto", emoji: "🖊️", unit: 1, cat: "Classroom" },
+      { en: "pencil", enPhon: "PEN-sil", am: "እርሳስ", amPhon: "Ersas", emoji: "✏️", unit: 1, cat: "Classroom" },
+      { en: "ruler", enPhon: "ROO-ler", am: "ማስመሪያ", amPhon: "Masmeriya", emoji: "📏", unit: 1, cat: "Classroom" },
+      { en: "table", enPhon: "TAY-bul", am: "ጠረጴዛ", amPhon: "Terepeza", emoji: "🪵", unit: 1, cat: "Classroom" },
+
+      // Unit 1: Phonics & Reading
+      { en: "ant", enPhon: "ant", am: "ጉንዳን", amPhon: "Gundan", emoji: "🐜", unit: 1, cat: "Phonics" },
+      { en: "apple", enPhon: "AP-ul", am: "ፖም", amPhon: "Pom", emoji: "🍎", unit: 1, cat: "Phonics" },
+      { en: "arm", enPhon: "arm", am: "ክንድ", amPhon: "Kind", emoji: "💪🏾", unit: 1, cat: "Phonics" },
+      { en: "axe", enPhon: "aks", am: "መጥረቢያ", amPhon: "Metrebiya", emoji: "🪓", unit: 1, cat: "Phonics" },
+      { en: "bat", enPhon: "bat", am: "የሌሊት ወፍ", amPhon: "Yelelit wef", emoji: "🦇", unit: 1, cat: "Phonics" },
+      { en: "fish", enPhon: "fish", am: "ዓሣ", amPhon: "Asa", emoji: "🐟", unit: 1, cat: "Phonics" },
+      { en: "foot", enPhon: "fut", am: "እግር", amPhon: "Egir", emoji: "🦶🏾", unit: 1, cat: "Phonics" },
+      { en: "fox", enPhon: "foks", am: "ቀበሮ", amPhon: "Kebero", emoji: "🦊", unit: 1, cat: "Phonics" },
+      { en: "hand", enPhon: "hand", am: "እጅ", amPhon: "Ej", emoji: "✋🏾", unit: 1, cat: "Phonics" },
+      { en: "ink", enPhon: "ingk", am: "ቀለም (የብዕር)", amPhon: "Kelem", emoji: "🖋️", unit: 1, cat: "Phonics" },
+      { en: "match", enPhon: "mach", am: "ክብሪት", amPhon: "Kibrit", emoji: "🔥", unit: 1, cat: "Phonics" },
+      { en: "moon", enPhon: "moon", am: "ጨረቃ", amPhon: "Chereka", emoji: "🌙", unit: 1, cat: "Phonics" },
+      { en: "mouse", enPhon: "mows", am: "አይጥ", amPhon: "Ayit", emoji: "🐭", unit: 1, cat: "Phonics" },
+      { en: "sandal", enPhon: "SAN-dul", am: "ክፍት ጫማ", amPhon: "Kift chama", emoji: "🩴", unit: 1, cat: "Phonics" },
+      { en: "snake", enPhon: "snayk", am: "እባብ", amPhon: "Ebab", emoji: "🐍", unit: 1, cat: "Phonics" },
+      { en: "star", enPhon: "star", am: "ኮከብ", amPhon: "Kokeb", emoji: "⭐", unit: 1, cat: "Phonics" },
+      { en: "sun", enPhon: "sun", am: "ፀሐይ", amPhon: "Tsehay", emoji: "☀️", unit: 1, cat: "Phonics" },
+
+      // Unit 1: People & Greetings
+      { en: "teacher", enPhon: "TEE-cher", am: "መምህር", amPhon: "Memhir", emoji: "👩🏾‍🏫", unit: 1, cat: "Greetings" },
+      { en: "student", enPhon: "STOO-dent", am: "ተማሪ", amPhon: "Temari", emoji: "🧑🏾‍🎓", unit: 1, cat: "Greetings" },
+      { en: "girl", enPhon: "gurl", am: "ልጃገረድ", amPhon: "Lijagered", emoji: "👧🏾", unit: 1, cat: "Greetings" },
+      { en: "friends", enPhon: "frendz", am: "ጓደኞች", amPhon: "Gwadenoch", emoji: "👫🏾", unit: 1, cat: "Greetings" },
+      { en: "hello", enPhon: "heh-LOH", am: "ሰላም", amPhon: "Selam", emoji: "👋🏾", unit: 1, cat: "Greetings" },
+      { en: "happy", enPhon: "HAP-ee", am: "ደስተኛ", amPhon: "Destegna", emoji: "😊", unit: 1, cat: "Greetings" },
+      { en: "please", enPhon: "pleez", am: "እባክህ / እባክሽ", amPhon: "Ebakih", emoji: "🙏🏾", unit: 1, cat: "Greetings" },
+      { en: "thank you", enPhon: "THANGK yoo", am: "አመሰግናለሁ", amPhon: "Ameseginalehu", emoji: "💖", unit: 1, cat: "Greetings" },
+      { en: "school", enPhon: "skool", am: "ትምህርት ቤት", amPhon: "Timhirt bet", emoji: "🏫", unit: 1, cat: "Greetings" },
+      { en: "play", enPhon: "play", am: "መጫወት", amPhon: "Mechawet", emoji: "🤸🏾", unit: 1, cat: "Greetings" },
+      { en: "name", enPhon: "naym", am: "ስም", amPhon: "Sim", emoji: "🏷️", unit: 1, cat: "Greetings" },
+
+      // ---------------- UNIT 2: TIMES OF A DAY ----------------
+      { en: "morning", enPhon: "MOR-ning", am: "ጠዋት", amPhon: "Tewat", emoji: "🌅", unit: 2, cat: "Time" },
+      { en: "afternoon", enPhon: "af-ter-NOON", am: "ከሰዓት በኋላ", amPhon: "Keseat behwala", emoji: "☀️", unit: 2, cat: "Time" },
+      { en: "evening", enPhon: "EEV-ning", am: "ምሽት", amPhon: "Mishit", emoji: "🌇", unit: 2, cat: "Time" },
+      { en: "night", enPhon: "nyte", am: "ሌሊት", amPhon: "Lelit", emoji: "🌃", unit: 2, cat: "Time" },
+      { en: "clock", enPhon: "klok", am: "ሰዓት", amPhon: "Seat", emoji: "🕒", unit: 2, cat: "Time" },
+      { en: "day", enPhon: "day", am: "ቀን", amPhon: "Ken", emoji: "📅", unit: 2, cat: "Time" },
+      { en: "hour", enPhon: "OW-er", am: "ሰዓት (ጊዜ)", amPhon: "Seat", emoji: "⏳", unit: 2, cat: "Time" },
+      { en: "minute", enPhon: "MIN-it", am: "ደቂቃ", amPhon: "Dekika", emoji: "⏱️", unit: 2, cat: "Time" },
+      { en: "time", enPhon: "tyme", am: "ጊዜ", amPhon: "Gize", emoji: "⌚", unit: 2, cat: "Time" },
+      { en: "early", enPhon: "UR-lee", am: "ቀድሞ / በጊዜ", amPhon: "Begize", emoji: "🐓", unit: 2, cat: "Time" },
+      { en: "late", enPhon: "layt", am: "ዘግይቶ", amPhon: "Zegiyito", emoji: "🏃🏾", unit: 2, cat: "Time" },
+      { en: "now", enPhon: "now", am: "አሁን", amPhon: "Ahun", emoji: "👇🏾", unit: 2, cat: "Time" },
+
+      // Unit 2: Numbers (0-12)
+      { en: "zero", enPhon: "ZEE-roh", am: "ዜሮ (0)", amPhon: "Zero", emoji: "0️⃣", unit: 2, cat: "Numbers" },
+      { en: "one", enPhon: "wun", am: "አንድ (1)", amPhon: "And", emoji: "1️⃣", unit: 2, cat: "Numbers" },
+      { en: "two", enPhon: "too", am: "ሁለት (2)", amPhon: "Hulet", emoji: "2️⃣", unit: 2, cat: "Numbers" },
+      { en: "three", enPhon: "three", am: "ሦስት (3)", amPhon: "Sost", emoji: "3️⃣", unit: 2, cat: "Numbers" },
+      { en: "four", enPhon: "for", am: "አራት (4)", amPhon: "Arat", emoji: "4️⃣", unit: 2, cat: "Numbers" },
+      { en: "five", enPhon: "fyve", am: "አምስት (5)", amPhon: "Amist", emoji: "5️⃣", unit: 2, cat: "Numbers" },
+      { en: "six", enPhon: "siks", am: "ስድስት (6)", amPhon: "Sidist", emoji: "6️⃣", unit: 2, cat: "Numbers" },
+      { en: "seven", enPhon: "SEV-en", am: "ሰባት (7)", amPhon: "Sebat", emoji: "7️⃣", unit: 2, cat: "Numbers" },
+      { en: "eight", enPhon: "ayt", am: "ስምንት (8)", amPhon: "Simint", emoji: "8️⃣", unit: 2, cat: "Numbers" },
+      { en: "nine", enPhon: "nyne", am: "ዘጠኝ (9)", amPhon: "Zetegn", emoji: "9️⃣", unit: 2, cat: "Numbers" },
+      { en: "ten", enPhon: "ten", am: "አሥር (10)", amPhon: "Asir", emoji: "🔟", unit: 2, cat: "Numbers" },
+      { en: "eleven", enPhon: "ee-LEV-en", am: "አሥራ አንድ (11)", amPhon: "Asra and", emoji: "1️⃣1️⃣", unit: 2, cat: "Numbers" },
+      { en: "twelve", enPhon: "twelv", am: "አሥራ ሁለት (12)", amPhon: "Asra hulet", emoji: "1️⃣2️⃣", unit: 2, cat: "Numbers" },
+
+      // Unit 2: Phonics & Reading
+      { en: "cake", enPhon: "kayk", am: "ኬክ", amPhon: "Kek", emoji: "🎂", unit: 2, cat: "Phonics" },
+      { en: "car", enPhon: "kar", am: "መኪና", amPhon: "Mekina", emoji: "🚗", unit: 2, cat: "Phonics" },
+      { en: "carrot", enPhon: "KA-rot", am: "ካሮት", amPhon: "Karot", emoji: "🥕", unit: 2, cat: "Phonics" },
+      { en: "cat", enPhon: "kat", am: "ድመት", amPhon: "Dimet", emoji: "🐱", unit: 2, cat: "Phonics" },
+      { en: "cow", enPhon: "kow", am: "ላም", amPhon: "Lam", emoji: "🐄", unit: 2, cat: "Phonics" },
+      { en: "hat", enPhon: "hat", am: "ባርኔጣ", amPhon: "Barneta", emoji: "👒", unit: 2, cat: "Phonics" },
+      { en: "horse", enPhon: "hors", am: "ፈረስ", amPhon: "Feres", emoji: "🐴", unit: 2, cat: "Phonics" },
+      { en: "house", enPhon: "hows", am: "ቤት", amPhon: "Bet", emoji: "🏠", unit: 2, cat: "Phonics" },
+      { en: "lamb", enPhon: "lam", am: "የበግ ግልገል", amPhon: "Yebeg gilgel", emoji: "🐑", unit: 2, cat: "Phonics" },
+      { en: "leg", enPhon: "leg", am: "እግር", amPhon: "Egir", emoji: "🦵🏾", unit: 2, cat: "Phonics" },
+      { en: "lemon", enPhon: "LEM-on", am: "ሎሚ", amPhon: "Lomi", emoji: "🍋", unit: 2, cat: "Phonics" },
+      { en: "lion", enPhon: "LY-on", am: "አንበሳ", amPhon: "Anbesa", emoji: "🦁", unit: 2, cat: "Phonics" },
+      { en: "man", enPhon: "man", am: "ወንድ / ሰው", amPhon: "Sew", emoji: "👨🏾", unit: 2, cat: "Phonics" },
+      { en: "mask", enPhon: "mask", am: "ጭንብል / ማስክ", amPhon: "Mask", emoji: "🎭", unit: 2, cat: "Phonics" },
+      { en: "milk", enPhon: "milk", am: "ወተት", amPhon: "Wetet", emoji: "🥛", unit: 2, cat: "Phonics" },
+      { en: "monkey", enPhon: "MUNG-kee", am: "ዝንጀሮ", amPhon: "Zinjero", emoji: "🐒", unit: 2, cat: "Phonics" },
+      { en: "mouth", enPhon: "mowth", am: "አፍ", amPhon: "Af", emoji: "👄", unit: 2, cat: "Phonics" },
+      { en: "onion", enPhon: "UN-yun", am: "ሽንኩርት", amPhon: "Shinkurt", emoji: "🧅", unit: 2, cat: "Phonics" },
+      { en: "orange", enPhon: "OR-inj", am: "ብርቱካን", amPhon: "Birtukan", emoji: "🍊", unit: 2, cat: "Phonics" },
+      { en: "ostrich", enPhon: "OS-trich", am: "ሰጎን", amPhon: "Segon", emoji: "🦩", unit: 2, cat: "Phonics" },
+      { en: "ox", enPhon: "oks", am: "በሬ", amPhon: "Bere", emoji: "🐂", unit: 2, cat: "Phonics" },
+      { en: "clap", enPhon: "klap", am: "ማጨብጨብ", amPhon: "Machebcheb", emoji: "👏🏾", unit: 2, cat: "Actions" },
+      { en: "count", enPhon: "kownt", am: "መቁጠር", amPhon: "Mekuter", emoji: "🔢", unit: 2, cat: "Actions" },
+      { en: "dance", enPhon: "dans", am: "መጨፈር", amPhon: "Mechefer", emoji: "💃🏾", unit: 2, cat: "Actions" },
+      { en: "hero", enPhon: "HEE-roh", am: "ጀግና", amPhon: "Jegna", emoji: "🦸🏾", unit: 2, cat: "Actions" },
+
+      // ---------------- UNIT 3: COLOURS ----------------
+      { en: "red", enPhon: "red", am: "ቀይ", amPhon: "Key", emoji: "🔴", colorHex: "#EF4444", unit: 3, cat: "Colours" },
+      { en: "blue", enPhon: "bloo", am: "ሰማያዊ", amPhon: "Semayawi", emoji: "🔵", colorHex: "#3B82F6", unit: 3, cat: "Colours" },
+      { en: "green", enPhon: "green", am: "አረንጓዴ", amPhon: "Arengwade", emoji: "🟢", colorHex: "#22C55E", unit: 3, cat: "Colours" },
+      { en: "yellow", enPhon: "YEL-oh", am: "ቢጫ", amPhon: "Bicha", emoji: "🟡", colorHex: "#EAB308", unit: 3, cat: "Colours" },
+      { en: "black", enPhon: "blak", am: "ጥቁር", amPhon: "Tikur", emoji: "⚫", colorHex: "#1F2937", unit: 3, cat: "Colours" },
+      { en: "brown", enPhon: "brown", am: "ቡናማ", amPhon: "Bunama", emoji: "🟤", colorHex: "#92400E", unit: 3, cat: "Colours" },
+      { en: "orange", enPhon: "OR-inj", am: "ብርቱካናማ", amPhon: "Birtukanama", emoji: "🟠", colorHex: "#F97316", unit: 3, cat: "Colours" },
+      { en: "pink", enPhon: "pingk", am: "ሮዝ", amPhon: "Roz", emoji: "🩷", colorHex: "#EC4899", unit: 3, cat: "Colours" },
+      { en: "purple", enPhon: "PUR-pul", am: "ወይን ጠጅ", amPhon: "Weyn tej", emoji: "🟣", colorHex: "#9333EA", unit: 3, cat: "Colours" },
+      { en: "colour", enPhon: "KUL-er", am: "ቀለም", amPhon: "Kelem", emoji: "🎨", unit: 3, cat: "Colours" },
+
+      // Unit 3: Phonics & Reading
+      { en: "ball", enPhon: "bawl", am: "ኳስ", amPhon: "Kwas", emoji: "⚽", unit: 3, cat: "Phonics" },
+      { en: "butterfly", enPhon: "BUT-er-fly", am: "ቢራቢሮ", amPhon: "Birabiro", emoji: "🦋", unit: 3, cat: "Phonics" },
+      { en: "cap", enPhon: "kap", am: "ቆብ", amPhon: "Kob", emoji: "🧢", unit: 3, cat: "Phonics" },
+      { en: "frog", enPhon: "frog", am: "እንቁራሪት", amPhon: "Enkurarit", emoji: "🐸", unit: 3, cat: "Phonics" },
+      { en: "giraffe", enPhon: "jih-RAF", am: "ቀጭኔ", amPhon: "Kechine", emoji: "🦒", unit: 3, cat: "Phonics" },
+      { en: "goat", enPhon: "goht", am: "ፍየል", amPhon: "Fiyel", emoji: "🐐", unit: 3, cat: "Phonics" },
+      { en: "grapes", enPhon: "grayps", am: "ወይን", amPhon: "Weyn", emoji: "🍇", unit: 3, cat: "Phonics" },
+      { en: "guitar", enPhon: "gih-TAR", am: "ጊታር", amPhon: "Gitar", emoji: "🎸", unit: 3, cat: "Phonics" },
+      { en: "hammer", enPhon: "HAM-er", am: "መዶሻ", amPhon: "Medosha", emoji: "🔨", unit: 3, cat: "Phonics" },
+      { en: "hut", enPhon: "hut", am: "ጎጆ", amPhon: "Gojo", emoji: "🛖", unit: 3, cat: "Phonics" },
+      { en: "jacket", enPhon: "JAK-it", am: "ጃኬት", amPhon: "Jaket", emoji: "🧥", unit: 3, cat: "Phonics" },
+      { en: "jar", enPhon: "jar", am: "ማሰሮ / ጠርሙስ", amPhon: "Masero", emoji: "🫙", unit: 3, cat: "Phonics" },
+      { en: "jeep", enPhon: "jeep", am: "ጂፕ መኪና", amPhon: "Jip", emoji: "🚙", unit: 3, cat: "Phonics" },
+      { en: "jet", enPhon: "jet", am: "ጄት", amPhon: "Jet", emoji: "✈️", unit: 3, cat: "Phonics" },
+      { en: "juice", enPhon: "joos", am: "ጭማቂ", amPhon: "Chimaki", emoji: "🧃", unit: 3, cat: "Phonics" },
+      { en: "jump", enPhon: "jump", am: "መዝለል", amPhon: "Mezlel", emoji: "🦘", unit: 3, cat: "Phonics" },
+      { en: "ladder", enPhon: "LAD-er", am: "መሰላል", amPhon: "Meselal", emoji: "🪜", unit: 3, cat: "Phonics" },
+      { en: "mango", enPhon: "MANG-goh", am: "ማንጎ", amPhon: "Mango", emoji: "🥭", unit: 3, cat: "Phonics" },
+      { en: "rabbit", enPhon: "RAB-it", am: "ጥንቸል", amPhon: "Tinchel", emoji: "🐰", unit: 3, cat: "Phonics" },
+      { en: "rain", enPhon: "rayn", am: "ዝናብ", amPhon: "Zinab", emoji: "🌧️", unit: 3, cat: "Phonics" },
+      { en: "rainbow", enPhon: "RAYN-boh", am: "ቀስተ ደመና", amPhon: "Keste demena", emoji: "🌈", unit: 3, cat: "Phonics" },
+      { en: "rat", enPhon: "rat", am: "አይጥ", amPhon: "Ayit", emoji: "🐀", unit: 3, cat: "Phonics" },
+      { en: "road", enPhon: "rohd", am: "መንገድ", amPhon: "Menged", emoji: "🛣️", unit: 3, cat: "Phonics" },
+      { en: "rose", enPhon: "rohz", am: "ጽጌረዳ", amPhon: "Tsigereda", emoji: "🌹", unit: 3, cat: "Phonics" },
+      { en: "sack", enPhon: "sak", am: "ጆንያ / ከረጢት", amPhon: "Jonya", emoji: "🛍️", unit: 3, cat: "Phonics" },
+      { en: "spider", enPhon: "SPY-der", am: "ሸረሪት", amPhon: "Shererit", emoji: "🕷️", unit: 3, cat: "Phonics" },
+      { en: "yacht", enPhon: "yot", am: "ጀልባ", amPhon: "Jelba", emoji: "⛵", unit: 3, cat: "Phonics" },
+      { en: "yarn", enPhon: "yarn", am: "ክር", amPhon: "Kir", emoji: "🧶", unit: 3, cat: "Phonics" },
+      { en: "yes", enPhon: "yes", am: "አዎ", amPhon: "Awo", emoji: "✅", unit: 3, cat: "Phonics" },
+      { en: "beautiful", enPhon: "BYOO-tih-ful", am: "ቆንጆ / ውብ", amPhon: "Konjo", emoji: "🌸", unit: 3, cat: "Key Words" },
+      { en: "bright", enPhon: "bryte", am: "ብሩህ", amPhon: "Biruh", emoji: "✨", unit: 3, cat: "Key Words" },
+      { en: "read", enPhon: "reed", am: "ማንበብ", amPhon: "Manbeb", emoji: "📖", unit: 3, cat: "Key Words" },
+      { en: "shirt", enPhon: "shurt", am: "ሸሚዝ", amPhon: "Shemiz", emoji: "👕", unit: 3, cat: "Key Words" }
+    ];
+
+    /* =========================================================================
+       2. APP STATE
+    ========================================================================= */
+    const state = {
+      unit: 'all',         // 'all', 1, 2, 3
+      mode: 'explore',     // 'explore', 'listen', 'match', 'spell'
+      slowSpeech: false,
+      sfxEnabled: true,
+      stars: 0,
+      streak: 0,
+
+      // Explore mode
+      exploreCategory: 'All',
+      exploreList: [],
+      exploreIdx: 0,
+      isFlipped: false,
+
+      // Listen & Pick mode
+      listenQuestionNum: 1,
+      listenTarget: null,
+      listenAnswered: false,
+
+      // Match Pairs mode
+      matchPairs: [],
+      matchSelectedLeft: null,
+      matchSelectedRight: null,
+      matchSolvedCount: 0,
+
+      // Word Builder mode
+      spellTarget: null,
+      spellTiles: [],      // [{ id, ch, used }]
+      spellSlots: [],      // [tileId | null]
+      spellSolved: false
+    };
+
+    let synth = null;
+    let preferredBritishVoice = null;
+
+    /* =========================================================================
+       3. AUDIO: TONE.JS SFX & WEB SPEECH API PRONUNCIATION (BRITISH FEMALE)
+    ========================================================================= */
+    function initTone() {
+      try {
+        if (!synth && typeof Tone !== 'undefined') {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 }
+          }).toDestination();
+        }
+        if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+          Tone.start();
+        }
+      } catch (e) {
+        // Ignore audio context init errors silently
+      }
+    }
+
+    function playSound(type) {
+      if (!state.sfxEnabled) return;
+      try {
+        initTone();
+        if (!synth) return;
+        const now = Tone.now();
+        if (type === 'correct') {
+          synth.triggerAttackRelease("C5", "16n", now);
+          synth.triggerAttackRelease("E5", "16n", now + 0.09);
+          synth.triggerAttackRelease("G5", "8n", now + 0.18);
+        } else if (type === 'win') {
+          synth.triggerAttackRelease("C5", "16n", now);
+          synth.triggerAttackRelease("E5", "16n", now + 0.1);
+          synth.triggerAttackRelease("G5", "16n", now + 0.2);
+          synth.triggerAttackRelease("C6", "4n", now + 0.3);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease("E3", "16n", now);
+          synth.triggerAttackRelease("C3", "8n", now + 0.12);
+        } else if (type === 'pop') {
+          synth.triggerAttackRelease("A4", "32n", now);
+        }
+      } catch (e) {
+        // Audio fallback safe
+      }
+    }
+
+    // Select the highest-quality British English female ("golden") voice available
+    function pickBritishFemaleVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return null;
+
+      const isUK = (v) => /^en[-_]GB/i.test(v.lang) || /United Kingdom|British|UK English/i.test(v.name);
+      const maleNames = /\b(male|daniel|george|ryan|arthur|oliver|thomas|brian|james|alfie|ollie|elliot|malcolm)\b/i;
+
+      // Ranked list of warm, natural British female voices across Chrome, Edge, Safari, iOS & Windows
+      const goldenPriority = [
+        /Google UK English Female/i,
+        /Microsoft Sonia Online.*Natural/i,
+        /Microsoft Libby Online.*Natural/i,
+        /Microsoft Maisie Online.*Natural/i,
+        /Serena/i,
+        /Kate/i,
+        /Martha/i,
+        /Stephanie/i,
+        /Microsoft Hazel/i,
+        /Microsoft Susan/i,
+        /Fiona/i,
+        /Amy/i,
+        /Emma/i
+      ];
+
+      // 1. Check ranked golden British female voices first
+      for (const pattern of goldenPriority) {
+        const match = voices.find(v => isUK(v) && pattern.test(v.name));
+        if (match) {
+          preferredBritishVoice = match;
+          updateVoiceBadge(match);
+          return match;
+        }
+      }
+
+      // 2. Any other British voice that explicitly says Female or is not a known male voice
+      const ukFemale = voices.find(v => isUK(v) && /female|woman/i.test(v.name))
+                    || voices.find(v => isUK(v) && !maleNames.test(v.name))
+                    || voices.find(v => isUK(v));
+
+      if (ukFemale) {
+        preferredBritishVoice = ukFemale;
+        updateVoiceBadge(ukFemale);
+        return ukFemale;
+      }
+
+      // 3. Fallback: best English female voice (still paired with en-GB lang tag)
+      const fallbackFemale = voices.find(v => v.lang.startsWith('en') && /female|samantha|victoria|zira|karen|moira|tessa/i.test(v.name))
+                          || voices.find(v => v.lang.startsWith('en') && !maleNames.test(v.name))
+                          || voices.find(v => v.lang.startsWith('en'));
+
+      preferredBritishVoice = fallbackFemale || null;
+      updateVoiceBadge(preferredBritishVoice);
+      return preferredBritishVoice;
+    }
+
+    function updateVoiceBadge(voice) {
+      const label = document.getElementById('voice-label');
+      if (!label) return;
+      if (voice) {
+        // Show a clean short name (e.g., "Sonia", "Google UK", "Serena")
+        const cleanName = voice.name
+          .replace(/Microsoft\s+/i, '')
+          .replace(/\s*Online\s*\(Natural\)\s*-\s*English.*/i, '')
+          .replace(/\s*Desktop.*/i, '')
+          .replace(/Google UK English Female/i, 'UK Female')
+          .trim();
+        label.textContent = cleanName || 'UK Female';
+      } else {
+        label.textContent = 'UK Female';
+      }
+    }
+
+    function testBritishVoice() {
+      speakEnglish("Hello! Welcome to Word Adventure. Let's learn English together!", false, 'btn-voice');
+    }
+
+    function speakEnglish(text, forceSlow = false, pulseElementId = null) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-GB';
+        const useSlow = forceSlow || state.slowSpeech;
+        // Warm, unhurried, golden British storytelling cadence
+        utter.rate = useSlow ? 0.62 : 0.86;
+        utter.pitch = 1.04;
+        utter.volume = 1.0;
+
+        // Use cached British female voice (or resolve if voices loaded lazily)
+        const voice = preferredBritishVoice || pickBritishFemaleVoice();
+        if (voice) utter.voice = voice;
+
+        const pulseEl = pulseElementId ? document.getElementById(pulseElementId) : null;
+        if (pulseEl) pulseEl.classList.add('speaking-pulse');
+
+        utter.onend = () => {
+          if (pulseEl) pulseEl.classList.remove('speaking-pulse');
+        };
+        utter.onerror = () => {
+          if (pulseEl) pulseEl.classList.remove('speaking-pulse');
+        };
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Speech synthesis unavailable
+      }
+    }
+
+    function toggleSpeechSpeed() {
+      state.slowSpeech = !state.slowSpeech;
+      document.getElementById('speed-icon').textContent = state.slowSpeech ? '🐢' : '🗣️';
+      document.getElementById('speed-label').textContent = state.slowSpeech ? 'Slow' : 'Normal';
+      playSound('pop');
+    }
+
+    function toggleSfx() {
+      state.sfxEnabled = !state.sfxEnabled;
+      document.getElementById('sfx-icon').textContent = state.sfxEnabled ? '🔔' : '🔕';
+    }
+
+    /* =========================================================================
+       4. HELPERS: FILTERING, REWARDS & CONFETTI
+    ========================================================================= */
+    function getFilteredPool() {
+      if (state.unit === 'all') return [...VOCABULARY];
+      return VOCABULARY.filter(item => item.unit === state.unit);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function awardStars(amount) {
+      state.stars += amount;
+      state.streak += 1;
+      document.getElementById('star-count').textContent = state.stars;
+      document.getElementById('streak-count').textContent = state.streak;
+    }
+
+    function resetStreak() {
+      state.streak = 0;
+      document.getElementById('streak-count').textContent = '0';
+    }
+
+    function launchConfetti(count = 26) {
+      const layer = document.getElementById('confetti-layer');
+      const colors = ['#16A34A', '#F59E0B', '#EF4444', '#0EA5E9', '#8B5CF6', '#EC4899'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (1.5 + Math.random() * 1.2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.25) + 's';
+        layer.appendChild(piece);
+        setTimeout(() => piece.remove(), 3000);
+      }
+    }
+
+    function renderVisualHtml(item, sizeClass = "text-6xl") {
+      if (item.colorHex) {
+        return `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-4 border-white shadow-md" style="background-color:${item.colorHex}"></div>`;
+      }
+      return `<span class="${sizeClass}">${item.emoji}</span>`;
+    }
+
+    /* =========================================================================
+       5. NAVIGATION: UNIT & GAME MODE SWITCHING
+    ========================================================================= */
+    function setUnit(unit) {
+      state.unit = unit;
+      state.exploreCategory = 'All';
+      playSound('pop');
+
+      // Update unit button styles
+      document.querySelectorAll('.unit-btn').forEach(btn => {
+        btn.className = 'unit-btn btn-3d shrink-0 px-3.5 py-2 rounded-2xl text-sm font-bold border-b-4 transition-all bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+      });
+      const activeBtn = document.getElementById(`unit-btn-${unit}`);
+      if (activeBtn) {
+        activeBtn.className = 'unit-btn btn-3d shrink-0 px-3.5 py-2 rounded-2xl text-sm font-bold border-b-4 transition-all bg-emerald-500 text-white border-emerald-700 shadow-md';
+      }
+
+      // Refresh current game mode with new unit pool
+      refreshCurrentMode();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      playSound('pop');
+
+      const modeStyles = {
+        explore: 'bg-sky-500 text-white border-sky-700 shadow-md',
+        listen: 'bg-amber-400 text-amber-950 border-amber-600 shadow-md',
+        match: 'bg-emerald-500 text-white border-emerald-700 shadow-md',
+        spell: 'bg-purple-500 text-white border-purple-700 shadow-md'
+      };
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.className = 'mode-btn btn-3d flex flex-col items-center justify-center p-3 rounded-2xl border-b-4 text-center bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+      });
+      const activeModeBtn = document.getElementById(`mode-btn-${mode}`);
+      if (activeModeBtn) {
+        activeModeBtn.className = `mode-btn btn-3d flex flex-col items-center justify-center p-3 rounded-2xl border-b-4 text-center ${modeStyles[mode]}`;
+      }
+
+      document.querySelectorAll('.game-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${mode}`).classList.remove('hidden');
+
+      refreshCurrentMode();
+    }
+
+    function refreshCurrentMode() {
+      if (state.mode === 'explore') initExplore();
+      else if (state.mode === 'listen') {
+        state.listenQuestionNum = 1;
+        nextListenQuestion();
+      } else if (state.mode === 'match') {
+        startMatchRound();
+      } else if (state.mode === 'spell') {
+        nextSpellWord();
+      }
+    }
+
+    /* =========================================================================
+       6. GAME 1: LEARN & SPEAK (FLASHCARDS)
+    ========================================================================= */
+    function initExplore() {
+      const pool = getFilteredPool();
+      const cats = ['All', ...new Set(pool.map(w => w.cat))];
+
+      const catContainer = document.getElementById('explore-categories');
+      catContainer.innerHTML = '';
+      cats.forEach(c => {
+        const b = document.createElement('button');
+        const active = c === state.exploreCategory;
+        b.className = active
+          ? 'shrink-0 px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500 text-white shadow-sm'
+          : 'shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-sky-50';
+        b.textContent = c;
+        b.onclick = () => {
+          state.exploreCategory = c;
+          playSound('pop');
+          initExplore();
+        };
+        catContainer.appendChild(b);
+      });
+
+      state.exploreList = state.exploreCategory === 'All'
+        ? pool
+        : pool.filter(w => w.cat === state.exploreCategory);
+      state.exploreIdx = 0;
+      state.isFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const list = state.exploreList;
+      if (!list.length) return;
+      const item = list[state.exploreIdx];
+
+      document.getElementById('explore-index').textContent = state.exploreIdx + 1;
+      document.getElementById('explore-total').textContent = list.length;
+
+      document.getElementById('fc-unit-badge').textContent = `Unit ${item.unit} • ${item.cat}`;
+      document.getElementById('fc-visual').innerHTML = renderVisualHtml(item, 'text-6xl sm:text-7xl');
+      document.getElementById('fc-visual-back').innerHTML = renderVisualHtml(item, 'text-5xl sm:text-6xl');
+      document.getElementById('fc-english').textContent = item.en;
+      document.getElementById('fc-en-phonetic').textContent = `/ ${item.enPhon} /`;
+
+      document.getElementById('fc-amharic').textContent = item.am;
+      document.getElementById('fc-am-phonetic').textContent = item.amPhon;
+      document.getElementById('fc-english-small').textContent = `English: ${item.en}`;
+
+      const inner = document.getElementById('flashcard-inner');
+      inner.classList.toggle('is-flipped', state.isFlipped);
+    }
+
+    function flipCard() {
+      state.isFlipped = !state.isFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('is-flipped', state.isFlipped);
+      playSound('pop');
+    }
+
+    function speakCurrentFlashcard(slow) {
+      const item = state.exploreList[state.exploreIdx];
+      if (!item) return;
+      speakEnglish(item.en, slow, 'fc-speak-btn');
+    }
+
+    function nextFlashcard() {
+      if (!state.exploreList.length) return;
+      state.exploreIdx = (state.exploreIdx + 1) % state.exploreList.length;
+      state.isFlipped = false;
+      renderFlashcard();
+      playSound('pop');
+    }
+
+    function prevFlashcard() {
+      if (!state.exploreList.length) return;
+      state.exploreIdx = (state.exploreIdx - 1 + state.exploreList.length) % state.exploreList.length;
+      state.isFlipped = false;
+      renderFlashcard();
+      playSound('pop');
+    }
+
+    function shuffleFlashcards() {
+      state.exploreList = shuffleArray(state.exploreList);
+      state.exploreIdx = 0;
+      state.isFlipped = false;
+      renderFlashcard();
+      playSound('pop');
+    }
+
+    /* =========================================================================
+       7. GAME 2: LISTEN & PICK (PRONUNCIATION QUIZ)
+    ========================================================================= */
+    function nextListenQuestion() {
+      const pool = getFilteredPool();
+      if (pool.length < 4) return;
+
+      const shuffled = shuffleArray(pool);
+      const target = shuffled[0];
+
+      // Ensure 3 distractors with distinct Amharic meanings
+      const distractors = [];
+      for (let i = 1; i < shuffled.length && distractors.length < 3; i++) {
+        if (shuffled[i].am !== target.am && !distractors.some(d => d.am === shuffled[i].am)) {
+          distractors.push(shuffled[i]);
+        }
+      }
+
+      const options = shuffleArray([target, ...distractors]);
+      state.listenTarget = target;
+      state.listenAnswered = false;
+
+      document.getElementById('listen-round-badge').textContent = `Q ${state.listenQuestionNum}`;
+      document.getElementById('listen-word-reveal').textContent = 'Listen carefully... 🎧';
+      document.getElementById('listen-phonetic-reveal').textContent = '';
+
+      const fb = document.getElementById('listen-feedback');
+      fb.classList.add('hidden');
+      document.getElementById('listen-next-btn').classList.add('hidden');
+
+      const optGrid = document.getElementById('listen-options');
+      optGrid.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-3d flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 border-b-4 text-left transition-all';
+        btn.innerHTML = `
+          <div class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+            ${opt.colorHex
+              ? `<div class="w-9 h-9 rounded-full border-2 border-slate-200" style="background-color:${opt.colorHex}"></div>`
+              : `<span class="text-3xl">${opt.emoji}</span>`
+            }
+          </div>
+          <div class="min-w-0">
+            <div class="font-amharic text-xl sm:text-2xl font-extrabold text-slate-800 truncate">${opt.am}</div>
+            <div class="text-xs font-bold text-slate-500">${opt.amPhon}</div>
+          </div>
+        `;
+        btn.onclick = () => checkListenAnswer(opt, btn);
+        optGrid.appendChild(btn);
+      });
+
+      // Automatically pronounce the word after a brief moment
+      setTimeout(() => playListenPrompt(false), 250);
+    }
+
+    function playListenPrompt(slow) {
+      if (!state.listenTarget) return;
+      speakEnglish(state.listenTarget.en, slow, 'listen-play-btn');
+    }
+
+    function checkListenAnswer(selected, btnEl) {
+      if (state.listenAnswered) return;
+      const target = state.listenTarget;
+      const fb = document.getElementById('listen-feedback');
+
+      if (selected.en === target.en && selected.am === target.am) {
+        state.listenAnswered = true;
+        state.listenQuestionNum += 1;
+        awardStars(2);
+        playSound('correct');
+        launchConfetti(16);
+
+        btnEl.className = 'btn-3d flex items-center gap-3.5 p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 border-b-4 text-left animate-pop';
+        document.getElementById('listen-word-reveal').textContent = target.en;
+        document.getElementById('listen-phonetic-reveal').textContent = `/ ${target.enPhon} /`;
+
+        fb.className = 'rounded-2xl p-3.5 text-center font-bold mb-3 bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pop';
+        fb.innerHTML = `🌟 Great! <strong>"${target.en}"</strong> means <span class="font-amharic text-lg">${target.am}</span> (+2 ⭐)`;
+        fb.classList.remove('hidden');
+
+        document.getElementById('listen-next-btn').classList.remove('hidden');
+      } else {
+        resetStreak();
+        playSound('wrong');
+        btnEl.classList.add('animate-wiggle', 'bg-rose-50', 'border-rose-300');
+        setTimeout(() => btnEl.classList.remove('animate-wiggle'), 400);
+
+        fb.className = 'rounded-2xl p-3 text-center font-bold mb-3 bg-rose-50 text-rose-700 border border-rose-200';
+        fb.innerHTML = `Not quite! Tap 🔊 to listen again and try another one. <span class="font-amharic">እንደገና ሞክር!</span>`;
+        fb.classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       8. GAME 3: MATCH PAIRS (ENGLISH <-> AMHARIC)
+    ========================================================================= */
+    function startMatchRound() {
+      const pool = shuffleArray(getFilteredPool());
+      const chosen = [];
+      for (const item of pool) {
+        if (chosen.length >= 5) break;
+        if (!chosen.some(c => c.am === item.am || c.en === item.en)) {
+          chosen.push(item);
+        }
+      }
+
+      state.matchPairs = chosen;
+      state.matchSelectedLeft = null;
+      state.matchSelectedRight = null;
+      state.matchSolvedCount = 0;
+
+      document.getElementById('match-win-banner').classList.add('hidden');
+      document.getElementById('match-progress').style.width = '0%';
+
+      const leftCol = document.getElementById('match-left');
+      const rightCol = document.getElementById('match-right');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      const leftItems = shuffleArray(chosen);
+      const rightItems = shuffleArray(chosen);
+
+      leftItems.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `match-l-${idx}`;
+        btn.dataset.en = item.en;
+        btn.className = 'match-left-btn btn-3d w-full flex items-center justify-between gap-2 p-3 sm:p-3.5 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 border-b-4 font-display font-bold text-base sm:text-lg text-slate-800 transition-all';
+        btn.innerHTML = `
+          <span class="truncate">${item.en}</span>
+          <span class="w-8 h-8 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-sm shrink-0">🔊</span>
+        `;
+        btn.onclick = () => selectMatchLeft(item, btn);
+        leftCol.appendChild(btn);
+      });
+
+      rightItems.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `match-r-${idx}`;
+        btn.dataset.en = item.en;
+        btn.className = 'match-right-btn btn-3d w-full flex items-center gap-2.5 p-3 sm:p-3.5 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-slate-200 border-b-4 text-left transition-all';
+        btn.innerHTML = `
+          ${item.colorHex
+            ? `<span class="w-7 h-7 rounded-full border border-slate-300 shrink-0" style="background-color:${item.colorHex}"></span>`
+            : `<span class="text-2xl shrink-0">${item.emoji}</span>`
+          }
+          <span class="font-amharic font-extrabold text-base sm:text-lg text-slate-800 truncate">${item.am}</span>
+        `;
+        btn.onclick = () => selectMatchRight(item, btn);
+        rightCol.appendChild(btn);
+      });
+    }
+
+    function selectMatchLeft(item, btn) {
+      if (btn.disabled) return;
+      speakEnglish(item.en, false);
+
+      document.querySelectorAll('.match-left-btn:not(:disabled)').forEach(b => {
+        b.classList.remove('ring-4', 'ring-sky-300', 'bg-sky-50', 'border-sky-400');
+      });
+      btn.classList.add('ring-4', 'ring-sky-300', 'bg-sky-50', 'border-sky-400');
+      state.matchSelectedLeft = { item, btn };
+
+      if (state.matchSelectedRight) evaluateMatchPair();
+    }
+
+    function selectMatchRight(item, btn) {
+      if (btn.disabled) return;
+      playSound('pop');
+
+      document.querySelectorAll('.match-right-btn:not(:disabled)').forEach(b => {
+        b.classList.remove('ring-4', 'ring-emerald-300', 'bg-emerald-50', 'border-emerald-400');
+      });
+      btn.classList.add('ring-4', 'ring-emerald-300', 'bg-emerald-50', 'border-emerald-400');
+      state.matchSelectedRight = { item, btn };
+
+      if (state.matchSelectedLeft) evaluateMatchPair();
+    }
+
+    function evaluateMatchPair() {
+      const L = state.matchSelectedLeft;
+      const R = state.matchSelectedRight;
+      state.matchSelectedLeft = null;
+      state.matchSelectedRight = null;
+
+      if (L.item.en === R.item.en) {
+        // Correct Match!
+        playSound('correct');
+        awardStars(1);
+        state.matchSolvedCount += 1;
+
+        [L.btn, R.btn].forEach(b => {
+          b.disabled = true;
+          b.className = 'btn-3d w-full flex items-center justify-between gap-2 p-3 sm:p-3.5 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-800 opacity-85 cursor-default animate-pop';
+        });
+
+        const pct = (state.matchSolvedCount / state.matchPairs.length) * 100;
+        document.getElementById('match-progress').style.width = `${pct}%`;
+
+        if (state.matchSolvedCount === state.matchPairs.length) {
+          awardStars(5);
+          playSound('win');
+          launchConfetti(32);
+          document.getElementById('match-win-banner').classList.remove('hidden');
+        }
+      } else {
+        // Incorrect Match
+        resetStreak();
+        playSound('wrong');
+        [L.btn, R.btn].forEach(b => {
+          b.classList.remove('ring-4', 'ring-sky-300', 'ring-emerald-300', 'bg-sky-50', 'bg-emerald-50', 'border-sky-400', 'border-emerald-400');
+          b.classList.add('animate-wiggle', 'bg-rose-50', 'border-rose-300');
+          setTimeout(() => {
+            b.classList.remove('animate-wiggle', 'bg-rose-50', 'border-rose-300');
+          }, 420);
+        });
+      }
+    }
+
+    /* =========================================================================
+       9. GAME 4: WORD BUILDER (SPELLING + PRONUNCIATION)
+    ========================================================================= */
+    function nextSpellWord() {
+      // Pick single-word entries between 2 and 7 letters so it's fun & doable for Grade 1!
+      const pool = getFilteredPool().filter(w => !w.en.includes(' ') && w.en.length >= 2 && w.en.length <= 7);
+      const candidateList = pool.length ? pool : getFilteredPool().filter(w => !w.en.includes(' '));
+      const word = candidateList[Math.floor(Math.random() * candidateList.length)];
+
+      state.spellTarget = word;
+      state.spellSolved = false;
+      setupSpellTiles();
+      renderSpellUI();
+
+      setTimeout(() => speakSpellWord(false), 250);
+    }
+
+    function setupSpellTiles() {
+      const letters = state.spellTarget.en.toLowerCase().split('');
+      const scrambled = shuffleArray(letters.map((ch, idx) => ({ id: idx, ch, used: false })));
+      state.spellTiles = scrambled;
+      state.spellSlots = new Array(letters.length).fill(null);
+    }
+
+    function resetSpellCurrent() {
+      if (state.spellSolved) return;
+      playSound('pop');
+      state.spellTiles.forEach(t => t.used = false);
+      state.spellSlots = new Array(state.spellTarget.en.length).fill(null);
+      document.getElementById('spell-feedback').classList.add('hidden');
+      renderSpellUI();
+    }
+
+    function renderSpellUI() {
+      const w = state.spellTarget;
+      if (!w) return;
+
+      document.getElementById('spell-visual').innerHTML = renderVisualHtml(w, 'text-5xl');
+      document.getElementById('spell-amharic').textContent = w.am;
+      document.getElementById('spell-am-phonetic').textContent = w.amPhon;
+
+      // Render answer slots
+      const slotsEl = document.getElementById('spell-slots');
+      slotsEl.innerHTML = '';
+      state.spellSlots.forEach((tileId, slotIdx) => {
+        const slotBtn = document.createElement('button');
+        const tile = tileId !== null ? state.spellTiles.find(t => t.id === tileId) : null;
+
+        if (tile) {
+          slotBtn.className = state.spellSolved
+            ? 'w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-emerald-500 text-white font-display text-2xl sm:text-3xl font-bold border-b-4 border-emerald-700 shadow animate-pop'
+            : 'btn-3d w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-purple-100 text-purple-900 font-display text-2xl sm:text-3xl font-bold border-2 border-purple-400 border-b-4 shadow-sm';
+          slotBtn.textContent = tile.ch;
+          if (!state.spellSolved) {
+            slotBtn.onclick = () => removeLetterFromSlot(slotIdx);
+          }
+        } else {
+          slotBtn.className = 'w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 text-slate-300 font-display text-2xl font-bold';
+          slotBtn.textContent = '_';
+          slotBtn.disabled = true;
+        }
+        slotsEl.appendChild(slotBtn);
+      });
+
+      // Render letter tiles
+      const tilesEl = document.getElementById('spell-tiles');
+      tilesEl.innerHTML = '';
+      state.spellTiles.forEach(tile => {
+        const b = document.createElement('button');
+        b.textContent = tile.ch;
+        if (tile.used) {
+          b.className = 'w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-slate-100 text-slate-300 font-display text-2xl sm:text-3xl font-bold border-2 border-slate-200 cursor-default';
+          b.disabled = true;
+        } else {
+          b.className = 'btn-3d w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-amber-300 hover:bg-amber-400 text-amber-950 font-display text-2xl sm:text-3xl font-bold border-b-4 border-amber-500 shadow';
+          b.onclick = () => pickSpellTile(tile.id);
+        }
+        tilesEl.appendChild(b);
+      });
+    }
+
+    function pickSpellTile(tileId) {
+      if (state.spellSolved) return;
+      const emptyIdx = state.spellSlots.indexOf(null);
+      if (emptyIdx === -1) return;
+
+      const tile = state.spellTiles.find(t => t.id === tileId);
+      if (!tile || tile.used) return;
+
+      tile.used = true;
+      state.spellSlots[emptyIdx] = tileId;
+      playSound('pop');
+      renderSpellUI();
+
+      // If all slots are filled, check spelling
+      if (!state.spellSlots.includes(null)) {
+        const attempt = state.spellSlots.map(id => state.spellTiles.find(t => t.id === id).ch).join('');
+        const fb = document.getElementById('spell-feedback');
+        if (attempt === state.spellTarget.en.toLowerCase()) {
+          state.spellSolved = true;
+          awardStars(3);
+          playSound('win');
+          launchConfetti(22);
+          renderSpellUI();
+          speakSpellWord(false);
+
+          fb.className = 'rounded-2xl p-3 font-bold mb-3 bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pop';
+          fb.innerHTML = `🎉 Fantastic! <strong>${state.spellTarget.en}</strong> = <span class="font-amharic text-lg">${state.spellTarget.am}</span> (+3 ⭐)`;
+          fb.classList.remove('hidden');
+        } else {
+          resetStreak();
+          playSound('wrong');
+          const slotsEl = document.getElementById('spell-slots');
+          slotsEl.classList.add('animate-wiggle');
+          setTimeout(() => slotsEl.classList.remove('animate-wiggle'), 400);
+
+          fb.className = 'rounded-2xl p-3 font-bold mb-3 bg-rose-50 text-rose-700 border border-rose-200';
+          fb.innerHTML = `Almost! Tap a letter to remove it, or press 💡 Hint.`;
+          fb.classList.remove('hidden');
+        }
+      }
+    }
+
+    function removeLetterFromSlot(slotIdx) {
+      const tileId = state.spellSlots[slotIdx];
+      if (tileId === null) return;
+      const tile = state.spellTiles.find(t => t.id === tileId);
+      if (tile) tile.used = false;
+      state.spellSlots[slotIdx] = null;
+      document.getElementById('spell-feedback').classList.add('hidden');
+      playSound('pop');
+      renderSpellUI();
+    }
+
+    function giveSpellHint() {
+      if (state.spellSolved || !state.spellTarget) return;
+      const targetChars = state.spellTarget.en.toLowerCase().split('');
+
+      // Find first slot that is either empty or wrong
+      let targetSlot = -1;
+      for (let i = 0; i < targetChars.length; i++) {
+        const currentTileId = state.spellSlots[i];
+        const currentChar = currentTileId !== null ? state.spellTiles.find(t => t.id === currentTileId).ch : null;
+        if (currentChar !== targetChars[i]) {
+          targetSlot = i;
+          break;
+        }
+      }
+      if (targetSlot === -1) return;
+
+      // Clear any wrong tile in targetSlot
+      if (state.spellSlots[targetSlot] !== null) {
+        const oldTile = state.spellTiles.find(t => t.id === state.spellSlots[targetSlot]);
+        if (oldTile) oldTile.used = false;
+        state.spellSlots[targetSlot] = null;
+      }
+
+      // Find an unused tile matching targetChars[targetSlot]
+      let matchTile = state.spellTiles.find(t => !t.used && t.ch === targetChars[targetSlot]);
+      if (!matchTile) {
+        // Free it from a later wrong slot if it's sitting there
+        for (let j = targetSlot + 1; j < state.spellSlots.length; j++) {
+          const tid = state.spellSlots[j];
+          if (tid !== null) {
+            const t = state.spellTiles.find(x => x.id === tid);
+            if (t && t.ch === targetChars[targetSlot]) {
+              state.spellSlots[j] = null;
+              t.used = false;
+              matchTile = t;
+              break;
+            }
+          }
+        }
+      }
+
+      if (matchTile) {
+        matchTile.used = true;
+        state.spellSlots[targetSlot] = matchTile.id;
+        playSound('pop');
+        renderSpellUI();
+
+        // Check if hint completed the word
+        if (!state.spellSlots.includes(null)) {
+          const attempt = state.spellSlots.map(id => state.spellTiles.find(t => t.id === id).ch).join('');
+          if (attempt === state.spellTarget.en.toLowerCase()) {
+            state.spellSolved = true;
+            awardStars(2);
+            playSound('win');
+            launchConfetti(18);
+            renderSpellUI();
+            speakSpellWord(false);
+            const fb = document.getElementById('spell-feedback');
+            fb.className = 'rounded-2xl p-3 font-bold mb-3 bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pop';
+            fb.innerHTML = `🌟 Nice! <strong>${state.spellTarget.en}</strong> = <span class="font-amharic text-lg">${state.spellTarget.am}</span> (+2 ⭐)`;
+            fb.classList.remove('hidden');
+          }
+        }
+      }
+    }
+
+    function speakSpellWord(slow) {
+      if (!state.spellTarget) return;
+      speakEnglish(state.spellTarget.en, slow);
+    }
+
+    /* =========================================================================
+       10. INITIALIZATION ON WINDOW LOAD
+    ========================================================================= */
+    window.onload = function () {
+      // Preload browser speech voices & select British female voice when ready
+      if ('speechSynthesis' in window) {
+        pickBritishFemaleVoice();
+        window.speechSynthesis.onvoiceschanged = () => {
+          pickBritishFemaleVoice();
+        };
+      }
+      setUnit('all');
+      setMode('explore');
+    };
+  </script>
+</body>
+</html>
